@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz des Aventuriers — Eorzea Adventures</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700&family=Crimson+Text:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- ── Intro ── -->
+  <div id="screen-intro" class="screen active">
+    <div class="container">
+      <div class="intro-header">
+        <span class="crystal-glyph">◆</span>
+        <h1>Quiz des Aventuriers</h1>
+        <p class="subtitle">Découvrez votre Race &amp; votre Classe<br>Eorzea Adventures</p>
+      </div>
+      <blockquote>
+        « Les cristaux ne mentent pas. Ils se souviennent. Et ils reconnaissent les leurs. »
+      </blockquote>
+      <div class="intro-body">
+        <p>Bienvenue dans la campagne <strong>Eorzea Adventures</strong>.</p>
+        <p>Ce quiz vous aidera à trouver la race et la classe qui vous ressemblent. Répondez selon votre instinct, pas selon ce que vous pensez vouloir jouer — les résultats sont là pour vous surprendre, pas pour confirmer ce que vous savez déjà.</p>
+        <p class="intro-note"><strong>12 questions.</strong> Aucune bonne réponse.</p>
+      </div>
+      <button class="btn-primary" onclick="startQuiz()">Commencer le Quiz</button>
+    </div>
+  </div>
+
+  <!-- ── Question ── -->
+  <div id="screen-question" class="screen">
+    <div class="container">
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill"></div>
+      </div>
+      <div class="q-meta">
+        <span id="part-label" class="part-label"></span>
+        <span id="q-counter" class="q-counter"></span>
+      </div>
+      <p id="q-text" class="q-text"></p>
+      <div id="options-list" class="options-list"></div>
+      <div class="nav-row">
+        <button class="btn-ghost" id="btn-prev" onclick="prevQuestion()">← Précédent</button>
+        <button class="btn-primary" id="btn-next" onclick="nextQuestion()" disabled>Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Transition Part 1 → Part 2 ── -->
+  <div id="screen-transition" class="screen">
+    <div class="container text-center">
+      <span class="crystal-glyph">⚔️</span>
+      <h2 class="transition-title">Partie 1 complète</h2>
+      <p class="transition-sub">Votre nature commence à prendre forme dans les cristaux.</p>
+      <div class="gold-rule"></div>
+      <h3 class="part-heading">PARTIE 2 — QUELLE EST VOTRE VOIE ?</h3>
+      <p>Six nouvelles questions pour révéler votre classe.<br>Répondez sans chercher le résultat — il se révèle tout seul.</p>
+      <button class="btn-primary" onclick="continueToPartTwo()">Continuer</button>
+    </div>
+  </div>
+
+  <!-- ── Results ── -->
+  <div id="screen-results" class="screen">
+    <div class="container">
+      <div class="results-header text-center">
+        <span class="crystal-glyph">◆</span>
+        <h1>Vos Résultats</h1>
+        <p class="subtitle">Les cristaux ont parlé.</p>
+      </div>
+
+      <div id="results-content"></div>
+
+      <div class="char-sheet">
+        <h3 class="sheet-title">📝 Votre Fiche de Départ</h3>
+        <div class="sheet-grid">
+          <div class="sheet-row">
+            <span class="sheet-label">Race</span>
+            <div class="sheet-field" id="sf-race" contenteditable="true"></div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">Clan</span>
+            <select class="sheet-select" id="sf-clan"></select>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">Classe</span>
+            <div class="sheet-field" id="sf-class" contenteditable="true"></div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">Nom</span>
+            <div class="sheet-field-wrap">
+              <div class="sheet-field" id="sf-nom" contenteditable="true" data-placeholder="Votre nom…"></div>
+              <button class="btn-namegen" onclick="generateName()" title="Générer un nom selon votre race">🎲</button>
+            </div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">D'où viens-tu ?</span>
+            <div class="sheet-field-wrap">
+              <div class="sheet-field" id="sf-origine" contenteditable="true" data-placeholder="Votre origine…"></div>
+              <button class="btn-namegen" onclick="generateOrigin()" title="Générer une origine">🎲</button>
+            </div>
+          </div>
+          <div class="sheet-group">
+            <div class="sheet-row">
+              <span class="sheet-label">
+                Ce que la Calamité t'a pris
+                <button class="btn-info" onclick="toggleInfo('info-calamite')" title="Qu'est-ce que la Calamité ?">?</button>
+              </span>
+              <div class="sheet-field-wrap">
+                <div class="sheet-field" id="sf-calamite" contenteditable="true" data-placeholder="…"></div>
+                <button class="btn-namegen" onclick="generateCalamite()" title="Générer une perte">🎲</button>
+              </div>
+            </div>
+            <div class="info-bubble" id="info-calamite" hidden>
+              <strong>La Calamité</strong> — ou Septième Fléau des Ombres — est une catastrophe qui a ravagé Éorzéa il y a cinq ans. Bahamut, libéré de son orbite lunaire, a tout brûlé sur son passage : des villes rasées, des familles anéanties, des terres rendues inhabitables du jour au lendemain.<br><br>Pour ton personnage, c'est l'événement qui sépare <em>l'avant</em> et <em>l'après</em>. Tout le monde a perdu quelque chose.
+            </div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">Ce que tu cherches</span>
+            <div class="sheet-field-wrap">
+              <div class="sheet-field" id="sf-quete" contenteditable="true" data-placeholder="…"></div>
+              <button class="btn-namegen" onclick="generateQuete()" title="Générer une quête">🎲</button>
+            </div>
+          </div>
+          <div class="sheet-row">
+            <span class="sheet-label">Ton défaut le plus visible</span>
+            <div class="sheet-field-wrap">
+              <div class="sheet-field" id="sf-defaut" contenteditable="true" data-placeholder="…"></div>
+              <button class="btn-namegen" onclick="generateDefaut()" title="Générer un défaut">🎲</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-export" onclick="exportResults()">⬇ Exporter la fiche</button>
+      <button class="btn-ghost full-width" onclick="restartQuiz()">↩ Recommencer</button>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
